@@ -1,0 +1,62 @@
+{
+  "entities": {
+    "User": {
+      "title": "User Profile",
+      "description": "User account profile and wallet data",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Unique user identifier" },
+        "email": { "type": "string", "format": "email", "description": "User email address" },
+        "walletAddress": { "type": "string", "description": "Primary EVM wallet address" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "email"]
+    },
+    "Transaction": {
+      "title": "Wallet Transaction",
+      "description": "Cryptocurrency transfer record",
+      "type": "object",
+      "properties": {
+        "txHash": { "type": "string", "description": "EVM transaction hash" },
+        "sender": { "type": "string", "description": "Sender 0x address" },
+        "recipient": { "type": "string", "description": "Recipient 0x address" },
+        "amount": { "type": "number", "description": "Transfer amount in native crypto" },
+        "symbol": { "type": "string", "description": "Currency symbol (ETH, BNB)" },
+        "networkName": { "type": "string", "description": "EVM Network Name" },
+        "chainId": { "type": "number", "description": "EVM Chain ID" },
+        "userId": { "type": "string", "description": "Associated ZeikronCoin user ID" },
+        "timestamp": { "type": "string", "format": "date-time" },
+        "status": { "type": "string", "enum": ["CONFIRMED", "PENDING", "FAILED"] }
+      },
+      "required": ["txHash", "sender", "recipient", "amount", "symbol", "networkName", "chainId", "userId", "timestamp", "status"]
+    },
+    "SavedRecipient": {
+      "title": "Saved Contact",
+      "description": "Saved recipient contact in user address book",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "userId": { "type": "string" },
+        "label": { "type": "string" },
+        "address": { "type": "string" },
+        "network": { "type": "string" }
+      },
+      "required": ["id", "userId", "label", "address"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/User" },
+      "description": "User profile collection"
+    },
+    "/users/{userId}/transactions/{txId}": {
+      "schema": { "$ref": "#/entities/Transaction" },
+      "description": "User transaction history subcollection"
+    },
+    "/users/{userId}/savedRecipients/{recipientId}": {
+      "schema": { "$ref": "#/entities/SavedRecipient" },
+      "description": "User address book contacts subcollection"
+    }
+  }
+}

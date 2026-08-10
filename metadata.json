@@ -1,0 +1,8 @@
+{
+  "name": "Remix ZeikronCoin",
+  "description": "Production-ready cryptocurrency web platform for ZeikronCoin (ZKC), featuring wallet management, trading, admin panel, smart contracts, and full REST API.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

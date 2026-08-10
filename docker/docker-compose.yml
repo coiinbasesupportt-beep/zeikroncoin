@@ -1,0 +1,43 @@
+version: '3.8'
+
+services:
+  app:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile.backend
+    ports:
+      - "3000:3000"
+    environment:
+      - PORT=3000
+      - NODE_ENV=production
+      - DATABASE_URL=postgresql://zeikron:zeikronpass@postgres:5432/zeikroncoindb?schema=public
+      - REDIS_URL=redis://redis:6379
+      - JWT_SECRET=zeikron_jwt_secret_production_key_987654321_secure
+      - JWT_REFRESH_SECRET=zeikron_jwt_refresh_secret_production_key_123456789_secure
+    depends_on:
+      - postgres
+      - redis
+    restart: always
+
+  postgres:
+    image: postgres:15-alpine
+    container_name: zeikron_postgres
+    environment:
+      POSTGRES_USER: zeikron
+      POSTGRES_PASSWORD: zeikronpass
+      POSTGRES_DB: zeikroncoindb
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    restart: always
+
+  redis:
+    image: redis:7-alpine
+    container_name: zeikron_redis
+    ports:
+      - "6379:6379"
+    restart: always
+
+volumes:
+  pgdata:

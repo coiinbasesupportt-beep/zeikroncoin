@@ -1,0 +1,233 @@
+// Prisma Schema for ZeikronCoin (ZKC) Full-Stack Application
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+enum Role {
+  CUSTOMER
+  ADMIN
+  SUPER_ADMIN
+}
+
+enum TransactionType {
+  DEPOSIT
+  WITHDRAWAL
+  TRANSFER_SEND
+  TRANSFER_RECEIVE
+  STAKING_REWARD
+  SWAP
+}
+
+enum Status {
+  PENDING
+  PROCESSING
+  COMPLETED
+  REJECTED
+  CANCELLED
+  FAILED
+}
+
+enum SupportPriority {
+  LOW
+  MEDIUM
+  HIGH
+  URGENT
+}
+
+enum TicketStatus {
+  OPEN
+  IN_PROGRESS
+  RESOLVED
+  CLOSED
+}
+
+model User {
+  id                     String                   @id @default(uuid())
+  email                  String                   @unique
+  passwordHash           String
+  fullName               String
+  role                   Role                     @default(CUSTOMER)
+  isVerified             Boolean                  @default(false)
+  twoFactorEnabled       Boolean                  @default(false)
+  twoFactorSecret        String?
+  avatarUrl              String?
+  referralCode           String                   @unique
+  referredBy             String?
+  status                 String                   @default("ACTIVE") // ACTIVE, FROZEN, BANNED
+  createdAt              DateTime                 @default(now())
+  updatedAt              DateTime                 @updatedAt
+
+  wallets                Wallet[]
+  transactions           Transaction[]
+  deposits               Deposit[]
+  withdrawals            Withdrawal[]
+  notifications          Notification[]
+  auditLogs              AuditLog[]
+  supportTickets         SupportTicket[]
+  refreshTokens          RefreshToken[]
+  emailTokens            EmailVerificationToken[]
+  passwordResetTokens    PasswordResetToken[]
+}
+
+model Wallet {
+  id                 String        @id @default(uuid())
+  userId             String
+  user               User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  address            String        @unique
+  chain              String        @default("Ethereum")
+  network            String        @default("Sepolia")
+  zkcBalance         Float         @default(0.0)
+  ethBalance         Float         @default(0.0)
+  usdtBalance        Float         @default(0.0)
+  btcBalance         Float         @default(0.0)
+  isPrimary          Boolean       @default(true)
+  createdAt          DateTime      @default(now())
+  updatedAt          DateTime      @updatedAt
+
+  transactions       Transaction[]
+}
+
+model Transaction {
+  id                 String          @id @default(uuid())
+  userId             String
+  user               User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  walletId           String?
+  wallet             Wallet?         @relation(fields: [walletId], references: [id])
+  type               TransactionType
+  txHash             String?         @unique
+  currency           String
+  amount             Float
+  fee                Float           @default(0.0)
+  status             Status          @default(PENDING)
+  fromAddress        String?
+  toAddress          String?
+  metadata           String?
+  createdAt          DateTime        @default(now())
+  updatedAt          DateTime        @updatedAt
+}
+
+model Token {
+  id                 String        @id @default(uuid())
+  symbol             String        @unique
+  name               String
+  contractAddress    String?
+  decimals           Int           @default(18)
+  priceUsd           Float
+  change24h          Float
+  marketCapUsd       Float
+  volume24h          Float
+  isNative           Boolean       @default(false)
+  logoUrl            String?
+  createdAt          DateTime      @default(now())
+  updatedAt          DateTime      @updatedAt
+}
+
+model Deposit {
+  id                 String        @id @default(uuid())
+  userId             String
+  user               User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  txHash             String?
+  currency           String
+  amount             Float
+  status             Status        @default(PENDING)
+  gateway            String        @default("CRYPTO_GATEWAY")
+  proofUrl           String?
+  approvedAt         DateTime?
+  createdAt          DateTime      @default(now())
+  updatedAt          DateTime      @updatedAt
+}
+
+model Withdrawal {
+  id                 String        @id @default(uuid())
+  userId             String
+  user               User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  walletAddress      String
+  currency           String
+  amount             Float
+  fee                Float
+  status             Status        @default(PENDING)
+  rejectionReason    String?
+  processedAt        DateTime?
+  createdAt          DateTime      @default(now())
+  updatedAt          DateTime      @updatedAt
+}
+
+model Notification {
+  id                 String        @id @default(uuid())
+  userId             String
+  user               User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  title              String
+  message            String
+  type               String        @default("INFO") // INFO, SUCCESS, WARNING, ALERT
+  isRead             Boolean       @default(false)
+  createdAt          DateTime      @default(now())
+}
+
+model AuditLog {
+  id                 String        @id @default(uuid())
+  userId             String?
+  user               User?         @relation(fields: [userId], references: [id], onDelete: SetNull)
+  action             String
+  ipAddress          String
+  userAgent          String
+  details            String
+  createdAt          DateTime      @default(now())
+}
+
+model SupportTicket {
+  id                 String          @id @default(uuid())
+  userId             String
+  user               User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  ticketNumber       String          @unique
+  subject            String
+  category           String
+  priority           SupportPriority @default(MEDIUM)
+  status             TicketStatus    @default(OPEN)
+  messagesJson       String          // JSON stored messages
+  createdAt          DateTime        @default(now())
+  updatedAt          DateTime        @updatedAt
+}
+
+model SystemSetting {
+  id                 String        @id @default(uuid())
+  key                String        @unique
+  value              String
+  description        String?
+  isPublic           Boolean       @default(true)
+  updatedAt          DateTime      @updatedAt
+}
+
+model RefreshToken {
+  id                 String        @id @default(uuid())
+  userId             String
+  user               User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  token              String        @unique
+  isRevoked          Boolean       @default(false)
+  expiresAt          DateTime
+  createdAt          DateTime      @default(now())
+}
+
+model EmailVerificationToken {
+  id                 String        @id @default(uuid())
+  userId             String
+  user               User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  token              String        @unique
+  expiresAt          DateTime
+  createdAt          DateTime      @default(now())
+}
+
+model PasswordResetToken {
+  id                 String        @id @default(uuid())
+  userId             String
+  user               User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  token              String        @unique
+  expiresAt          DateTime
+  createdAt          DateTime      @default(now())
+}
