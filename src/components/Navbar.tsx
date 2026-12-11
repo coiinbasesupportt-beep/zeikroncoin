@@ -467,6 +467,41 @@ export const Navbar: React.FC<NavbarProps> = ({ activeTab, setActiveTab, onOpenA
         </div>
       </div>
 
+      {/* Mobile Navigation Panel */}
+      {isMobileMenuOpen && (
+        <nav className="lg:hidden border-t border-[#2B2F36] bg-[#181A20] px-4 py-3 grid grid-cols-2 gap-2">
+          {[
+            ['Home', 'home'],
+            ['Tokens', 'tokens'],
+            ['Perpetuals', 'perpetuals'],
+            ['NFTs', 'nfts'],
+            ['dApps', 'dapps'],
+            ['Explorer', 'explorer'],
+            ['API Docs', 'api-docs'],
+            ['Drive', 'drive'],
+            ['About', 'about'],
+            ['Pricing', 'pricing'],
+            ['Contact', 'contact'],
+            ['System Status', 'system-status'],
+          ].map(([label, tab]) => (
+            <button
+              key={tab}
+              onClick={() => {
+                setActiveTab(tab);
+                setIsMobileMenuOpen(false);
+              }}
+              className={`text-left px-3 py-3 rounded-lg text-xs font-semibold uppercase tracking-wide transition-colors ${
+                activeTab === tab
+                  ? 'bg-[#2B2F36] text-cyan-400 border border-cyan-500/30'
+                  : 'text-[#848E9C] bg-[#0B0E11] hover:text-white border border-[#2B2F36]'
+              }`}
+            >
+              {label}
+            </button>
+          ))}
+        </nav>
+      )}
+
       {/* Wallet Connect Modal */}
       {isWalletModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-sm p-4">

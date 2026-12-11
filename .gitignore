@@ -6,3 +6,8 @@ coverage/
 *.log
 .env*
 !.env.example
+
+# Hardhat generated files
+contracts/cache/
+contracts/artifacts/
+contracts/contracts/cache/

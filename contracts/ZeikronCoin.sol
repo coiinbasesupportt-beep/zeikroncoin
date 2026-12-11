@@ -195,6 +195,10 @@ contract ZeikronCoin is Context, IERC20, IERC20Metadata, Ownable, Pausable {
 
     function _mint(address account, uint256 value) internal virtual {
         require(account != address(0), "ERC20: mint to zero address");
+        require(
+            _totalSupply + value <= MAX_SUPPLY,
+            "ZeikronCoin: Max supply exceeded"
+        );
 
         _totalSupply += value;
         unchecked {
